@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Snowflake, Trees } from 'lucide-react';
 import { GuestbookSection } from './components/GuestbookSection';
+import { GrowthSection } from './components/GrowthSection';
 import { LightboxModal } from './components/LightboxModal';
 import { MomentCard } from './components/MomentCard';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
@@ -84,7 +85,7 @@ export default function App() {
 
           <nav
             aria-label="주요 메뉴"
-            className="hidden items-center gap-7 text-sm font-medium text-[var(--color-ink-muted)] md:flex"
+            className="hidden items-center gap-5 text-sm font-medium text-[var(--color-ink-muted)] md:flex lg:gap-7"
           >
             <a
               href="#top"
@@ -97,6 +98,12 @@ export default function App() {
               className="whitespace-nowrap shrink-0 transition-colors hover:text-[var(--color-berry)]"
             >
               다섯 순간
+            </a>
+            <a
+              href="#growth"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[var(--color-berry)]"
+            >
+              이유식 순간
             </a>
             <a
               href="#guestbook"
@@ -251,7 +258,14 @@ export default function App() {
           <div className="h-px w-full bg-[var(--color-sand)]" />
         </div>
 
-        {/* Blessing Letter Card + Local Guestbook */}
+        {/* First food & growth moments */}
+        <GrowthSection />
+
+        <div className="mx-auto max-w-6xl px-5 sm:px-8" aria-hidden="true">
+          <div className="h-px w-full bg-[var(--color-sand)]" />
+        </div>
+
+        {/* Blessing Letter Card + Guestbook */}
         <GuestbookSection />
 
         {/* YouTube Shorts & Instagram Links */}
