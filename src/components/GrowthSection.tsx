@@ -53,7 +53,7 @@ export function GrowthSection() {
         </p>
         <h2
           id="growth-heading"
-          className="mt-3 font-display text-2xl font-bold leading-snug text-[var(--color-ink)] sm:text-4xl"
+          className="mt-3 font-display text-2xl font-bold leading-snug text-[var(--color-ink)] break-keep sm:text-4xl"
           style={{ textWrap: 'balance' }}
         >
           첫 이유식 &amp; 무럭무럭 자라는 순간
@@ -104,7 +104,7 @@ export function GrowthSection() {
                   <span>{item.shortTag}</span>
                 </div>
 
-                <h3 className="mt-2.5 font-display text-lg font-bold leading-snug text-[var(--color-ink)] sm:text-xl">
+                <h3 className="mt-2.5 font-display text-lg font-bold leading-snug text-[var(--color-ink)] break-keep sm:text-xl">
                   {item.title}
                 </h3>
 
@@ -128,7 +128,7 @@ export function GrowthSection() {
         </div>
 
         {/* Play video card */}
-        <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-sand)] bg-[var(--color-ivory)] lg:sticky lg:top-20">
+        <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--color-sand)] bg-[var(--color-ivory)] lg:sticky lg:top-20">
           <div className="flex justify-center bg-[var(--color-pine-deep)]">
             <video
               className="mx-auto aspect-[9/16] max-h-[600px] w-full max-w-[340px] object-contain"
@@ -154,7 +154,7 @@ export function GrowthSection() {
               <span>{GROWTH_VIDEO.shortTag}</span>
             </div>
 
-            <h3 className="mt-2.5 font-display text-xl font-bold leading-snug text-[var(--color-ink)]">
+            <h3 className="mt-2.5 font-display text-xl font-bold leading-snug text-[var(--color-ink)] break-keep">
               {GROWTH_VIDEO.title}
             </h3>
 
@@ -227,7 +227,7 @@ export function GrowthSection() {
 
               <h2
                 id="growth-lightbox-title"
-                className="mt-3 font-display text-2xl font-bold leading-snug text-[var(--color-ink)]"
+                className="mt-3 font-display text-2xl font-bold leading-snug text-[var(--color-ink)] break-keep"
                 style={{ textWrap: 'balance' }}
               >
                 {selected.title}
