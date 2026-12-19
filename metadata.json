@@ -1,0 +1,6 @@
+{
+  "name": "고유은의 첫 번째 크리스마스",
+  "description": "고유은 아기의 첫 번째 크리스마스를 기념하고 축복하는 따뜻한 가족 기념 페이지입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
