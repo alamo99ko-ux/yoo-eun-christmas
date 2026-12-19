@@ -20,6 +20,24 @@ export interface GuestbookEntry {
   pinned?: boolean;
 }
 
+export interface GrowthItem {
+  id: string;
+  number: string;
+  title: string;
+  shortTag: string;
+  caption: string;
+  defaultImage: string;
+  imageAlt: string;
+}
+
+export interface GrowthVideo {
+  src: string;
+  poster: string;
+  title: string;
+  shortTag: string;
+  caption: string;
+}
+
 export interface SocialLinksConfig {
   youtubeShortsUrl: string;
   instagramUrl: string;
