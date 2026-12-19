@@ -5,41 +5,46 @@ import { GuestbookEntry, RelationGroup } from '../types/keepsake';
 
 const RELATION_OPTIONS: RelationGroup[] = ['가족', '친지', '이모·삼촌', '친구'];
 
-function formatKoreanDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  return `${year}년 ${month}월 ${day}일`;
+interface GuestbookApiResponse {
+  ok?: boolean;
+  entries?: GuestbookEntry[];
+  blessCount?: number;
+  entry?: GuestbookEntry;
+  error?: string;
+}
+
+function readCachedEntries(): GuestbookEntry[] {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEYS.guestbook);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return INITIAL_GUESTBOOK;
+}
+
+function readCachedBlessCount(): number {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEYS.blessCount);
+    if (saved) {
+      const num = Number(saved);
+      if (Number.isFinite(num) && num >= 0) return num;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return 12;
 }
 
 export function GuestbookSection() {
-  const [entries, setEntries] = useState<GuestbookEntry[]>(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEYS.guestbook);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-    return INITIAL_GUESTBOOK;
-  });
+  const [entries, setEntries] = useState<GuestbookEntry[]>(() => readCachedEntries());
 
-  const [blessCount, setBlessCount] = useState<number>(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEYS.blessCount);
-      if (saved) {
-        const num = Number(saved);
-        if (Number.isFinite(num) && num >= 0) return num;
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-    return 12;
-  });
+  const [blessCount, setBlessCount] = useState<number>(() => readCachedBlessCount());
 
   const [blessSent, setBlessSent] = useState<boolean>(() => {
     try {
@@ -49,6 +54,11 @@ export function GuestbookSection() {
     }
   });
 
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isBlessing, setIsBlessing] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [blessError, setBlessError] = useState<string | null>(null);
   const [heartAnimate, setHeartAnimate] = useState(false);
   const [name, setName] = useState('');
   const [relation, setRelation] = useState<RelationGroup>('가족');
@@ -57,6 +67,36 @@ export function GuestbookSection() {
     null
   );
 
+  // 서버(D1)에서 방명록 목록과 축복 카운트를 불러옵니다.
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadGuestbook = async () => {
+      try {
+        const response = await fetch('/api/guestbook', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = (await response.json()) as GuestbookApiResponse;
+        if (cancelled) return;
+        if (Array.isArray(data.entries)) {
+          setEntries(data.entries);
+        }
+        if (typeof data.blessCount === 'number' && Number.isFinite(data.blessCount)) {
+          setBlessCount(Math.max(0, data.blessCount));
+        }
+      } catch {
+        // 서버에 닿지 못하면 캐시된 목록을 그대로 보여 줍니다.
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+
+    void loadGuestbook();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // 오프라인 대비 캐시만 보조로 유지합니다. 실제 데이터의 원본은 서버입니다.
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEYS.guestbook, JSON.stringify(entries));
@@ -74,20 +114,39 @@ export function GuestbookSection() {
     }
   }, [blessCount, blessSent]);
 
-  const handleToggleBless = () => {
-    setBlessSent((prev) => {
-      const next = !prev;
-      setBlessCount((count) => (next ? count + 1 : Math.max(0, count - 1)));
+  const handleToggleBless = async () => {
+    if (isBlessing) return;
+    const next = !blessSent;
+    setIsBlessing(true);
+    setBlessError(null);
+
+    try {
+      const response = await fetch('/api/bless', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta: next ? 1 : -1 }),
+      });
+      const data = (await response.json().catch(() => ({}))) as GuestbookApiResponse;
+      if (!response.ok || !data.ok || typeof data.blessCount !== 'number') {
+        throw new Error('Bless request failed');
+      }
+      setBlessSent(next);
+      setBlessCount(Math.max(0, data.blessCount));
       if (next) {
         setHeartAnimate(true);
         window.setTimeout(() => setHeartAnimate(false), 360);
       }
-      return next;
-    });
+    } catch {
+      setBlessError('축복 마음을 전하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setIsBlessing(false);
+    }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
     const trimmedName = name.trim();
     const trimmedMessage = message.trim();
 
@@ -100,22 +159,59 @@ export function GuestbookSection() {
       return;
     }
 
-    const newEntry: GuestbookEntry = {
-      id: `entry-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: trimmedName,
-      relation,
-      message: trimmedMessage,
-      createdAt: formatKoreanDate(new Date()),
-    };
+    setIsSubmitting(true);
+    try {
+      const response = await fetch('/api/guestbook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName,
+          relation,
+          message: trimmedMessage,
+        }),
+      });
+      const data = (await response.json().catch(() => ({}))) as GuestbookApiResponse;
+      if (!response.ok || !data.ok || !data.entry) {
+        throw new Error(data.error || '메시지를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      }
 
-    setEntries((prev) => [newEntry, ...prev]);
-    setName('');
-    setMessage('');
-    setFormNotice({ type: 'success', text: '소중한 축하 메시지가 이 브라우저에 저장되었습니다.' });
+      const savedEntry = data.entry;
+      setEntries((prev) => [savedEntry, ...prev.filter((item) => item.id !== savedEntry.id)]);
+      setName('');
+      setMessage('');
+      setFormNotice({ type: 'success', text: '소중한 축하 메시지가 모두에게 공유되었습니다.' });
+    } catch (error) {
+      const detail =
+        error instanceof Error && error.message && !error.message.startsWith('Failed')
+          ? error.message
+          : '메시지를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+      setFormNotice({ type: 'error', text: detail });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    setEntries((prev) => prev.filter((item) => item.id !== id));
+  const handleDelete = async (id: string) => {
+    if (deletingId) return;
+    setDeletingId(id);
+    try {
+      const response = await fetch(`/api/guestbook?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const data = (await response.json().catch(() => ({}))) as GuestbookApiResponse;
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || '메시지를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      }
+      setEntries((prev) => prev.filter((item) => item.id !== id));
+    } catch (error) {
+      const detail =
+        error instanceof Error && error.message && !error.message.startsWith('Failed')
+          ? error.message
+          : '메시지를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+      setFormNotice({ type: 'error', text: detail });
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -150,8 +246,10 @@ export function GuestbookSection() {
           <button
             type="button"
             onClick={handleToggleBless}
+            disabled={isBlessing}
             aria-pressed={blessSent}
-            className={`inline-flex min-h-[48px] items-center gap-2.5 rounded-xl px-6 py-3 text-sm font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+            aria-busy={isBlessing}
+            className={`inline-flex min-h-[48px] items-center gap-2.5 rounded-xl px-6 py-3 text-sm font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap disabled:cursor-wait disabled:opacity-70 ${
               blessSent
                 ? 'bg-[var(--color-berry)] text-white hover:bg-[var(--color-berry-dark)]'
                 : 'border border-[var(--color-berry)] bg-transparent text-[var(--color-berry)] hover:bg-[var(--color-berry)]/8'
@@ -167,6 +265,12 @@ export function GuestbookSection() {
             <span className="font-num text-base tabular-nums">{blessCount}</span>
           </button>
         </div>
+
+        {blessError && (
+          <p role="status" className="mt-3 text-sm text-[var(--color-berry)]">
+            {blessError}
+          </p>
+        )}
       </div>
 
       {/* Guestbook Form & Messages Split */}
@@ -176,7 +280,7 @@ export function GuestbookSection() {
             축하 메시지 남기기
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            유은이의 첫 번째 크리스마스를 축하하는 따뜻한 한마디를 남겨 주세요. 작성하신 글은 현재 기기 브라우저에 저장됩니다.
+            유은이의 첫 번째 크리스마스를 축하하는 따뜻한 한마디를 남겨 주세요. 남기신 축하 글은 모든 분들과 함께 볼 수 있습니다.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
@@ -269,10 +373,11 @@ export function GuestbookSection() {
 
             <button
               type="submit"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-berry)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-berry-dark)] active:scale-[0.99] cursor-pointer"
+              disabled={isSubmitting}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-berry)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-berry-dark)] active:scale-[0.99] cursor-pointer disabled:cursor-wait disabled:opacity-70"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
-              <span>축하 메시지 저장하기</span>
+              <span>{isSubmitting ? '저장 중...' : '축하 메시지 저장하기'}</span>
             </button>
           </form>
         </div>
@@ -288,41 +393,48 @@ export function GuestbookSection() {
             </span>
           </div>
 
-          <ul className="divide-y divide-[var(--color-sand)]">
-            {entries.map((entry) => (
-              <li key={entry.id} className="py-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="font-semibold text-[var(--color-ink)]">{entry.name}</span>
-                    <span className="text-[var(--color-sand)]" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="text-[var(--color-pine)]">{entry.relation}</span>
-                    <span className="text-[var(--color-sand)]" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="text-xs text-[var(--color-ink-muted)] tabular-nums">
-                      {entry.createdAt}
-                    </span>
-                  </div>
+          {isLoading && entries.length === 0 ? (
+            <p className="py-8 text-sm text-[var(--color-ink-muted)]">
+              방명록을 불러오는 중입니다...
+            </p>
+          ) : (
+            <ul className="divide-y divide-[var(--color-sand)]">
+              {entries.map((entry) => (
+                <li key={entry.id} className="py-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-semibold text-[var(--color-ink)]">{entry.name}</span>
+                      <span className="text-[var(--color-sand)]" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="text-[var(--color-pine)]">{entry.relation}</span>
+                      <span className="text-[var(--color-sand)]" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="text-xs text-[var(--color-ink-muted)] tabular-nums">
+                        {entry.createdAt}
+                      </span>
+                    </div>
 
-                  {!entry.pinned && (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(entry.id)}
-                      aria-label={`${entry.name}님의 메시지 삭제`}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--color-ink-muted)] transition-colors hover:bg-[var(--color-berry)]/10 hover:text-[var(--color-berry)] cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-                <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-ink-muted)] whitespace-pre-wrap">
-                  {entry.message}
-                </p>
-              </li>
-            ))}
-          </ul>
+                    {!entry.pinned && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(entry.id)}
+                        disabled={deletingId !== null}
+                        aria-label={`${entry.name}님의 메시지 삭제`}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--color-ink-muted)] transition-colors hover:bg-[var(--color-berry)]/10 hover:text-[var(--color-berry)] cursor-pointer disabled:cursor-wait disabled:opacity-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                  <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-ink-muted)] whitespace-pre-wrap">
+                    {entry.message}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </section>
