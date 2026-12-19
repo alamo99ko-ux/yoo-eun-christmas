@@ -1,10 +1,20 @@
-import { GuestbookEntry, MomentItem, SocialLinksConfig } from '../types/keepsake';
+import {
+  GrowthItem,
+  GrowthVideo,
+  GuestbookEntry,
+  MomentItem,
+  SocialLinksConfig,
+} from '../types/keepsake';
 import heroImg from '../assets/images/hero_christmas_evening_1797659137940.jpg';
 import imgRudolph from '../assets/images/moment_rudolph_lights_1797659138497.jpg';
 import imgCart from '../assets/images/moment_wooden_cart_elf_1797659139162.jpg';
 import imgRedHat from '../assets/images/moment_red_hat_smile_1797659140033.jpg';
 import imgPlayground from '../assets/images/moment_orange_playground_1797659140475.jpg';
 import imgTreeCape from '../assets/images/moment_tree_cape_santa_1797659140571.jpg';
+import imgFirstBiteSmile from '../assets/images/moment_first_bite_smile.jpg';
+import imgStrawCup from '../assets/images/moment_straw_cup.jpg';
+import imgSpoonFirstBite from '../assets/images/moment_spoon_first_bite.jpg';
+import imgBowlSelfFeed from '../assets/images/moment_bowl_self_feed.jpg';
 
 export const HERO_IMAGE_URL = heroImg;
 
@@ -77,6 +87,58 @@ export const MOMENTS: MomentItem[] = [
     imageAlt: '초록색 크리스마스 트리 망토를 입고 미소 짓는 아기 산타',
   },
 ];
+
+export const GROWTH_MOMENTS: GrowthItem[] = [
+  {
+    id: 'first-bite-smile',
+    number: '01',
+    title: '첫 이유식을 기다리는 환한 웃음',
+    shortTag: '첫 식탁 · 설렘',
+    caption:
+      '식탁 의자에 앉아 입을 크게 벌리고 환하게 웃어 보인 순간. 첫 이유식을 앞둔 유은이의 설렘이 그대로 전해집니다.',
+    defaultImage: imgFirstBiteSmile,
+    imageAlt: '아기 식탁의자에 앉아 입을 벌려 환하게 웃는 고유은 아기',
+  },
+  {
+    id: 'straw-cup',
+    number: '02',
+    title: '분홍 빨대컵으로 씩씩하게 한 모금',
+    shortTag: '빨대컵 · 첫 마실',
+    caption:
+      '분홍 빨대컵을 두 손으로 꼭 잡고 씩씩하게 한 모금. 입가에 묻은 이유식까지 사랑스러운 순간입니다.',
+    defaultImage: imgStrawCup,
+    imageAlt: '분홍 빨대컵을 두 손으로 잡고 이유식을 마시는 고유은 아기',
+  },
+  {
+    id: 'spoon-first-bite',
+    number: '03',
+    title: '분홍 스푼으로 맛보는 첫 이유식',
+    shortTag: '분홍 스푼 · 한 입',
+    caption:
+      '분홍 스푼을 쏙 내밀자 입을 벌려 맛을 음미하는 모습. 이유식의 새로운 맛이 호기심 가득한 표정으로 전해집니다.',
+    defaultImage: imgSpoonFirstBite,
+    imageAlt: '분홍 스푼으로 이유식을 먹는 고유은 아기',
+  },
+  {
+    id: 'bowl-self-feed',
+    number: '04',
+    title: '유리그릇을 꼭 잡고 스스로 먹어요',
+    shortTag: '스스로 · 씩씩함',
+    caption:
+      '유리그릇을 두 손으로 꼭 잡고 스스로 떠먹어 보려는 씩씩한 순간. 손에 묻은 이유식만큼 무럭무럭 자라고 있습니다.',
+    defaultImage: imgBowlSelfFeed,
+    imageAlt: '유리그릇을 꼭 잡고 스스로 이유식을 먹으려는 고유은 아기',
+  },
+];
+
+export const GROWTH_VIDEO: GrowthVideo = {
+  src: '/videos/yoo-eun-play.mp4',
+  poster: '/videos/yoo-eun-play-poster.jpg',
+  title: '나무 장난감을 만지며 노는 시간',
+  shortTag: '놀이 영상 · 17초',
+  caption:
+    '따뜻한 담요 위에 엎드려 나무 장난감을 두 손으로 열심히 만지던 유은이의 17초 놀이 기록입니다.',
+};
 
 export const INITIAL_GUESTBOOK: GuestbookEntry[] = [
   {
