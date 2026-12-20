@@ -218,7 +218,7 @@ export function GuestbookSection() {
     <section
       id="guestbook"
       aria-labelledby="blessing-heading"
-      className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
+      className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16"
     >
       {/* Wish & Blessing Letter Card */}
       <div className="mx-auto max-w-3xl rounded-2xl bg-[var(--color-ivory)] border border-[var(--color-gold-soft)] p-7 sm:p-12 text-center">
@@ -274,7 +274,7 @@ export function GuestbookSection() {
       </div>
 
       {/* Guestbook Form & Messages Split */}
-      <div className="mt-16 grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-16">
+      <div className="mt-10 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-12">
         <div className="rounded-2xl border border-[var(--color-sand)] bg-[var(--color-ivory)] p-6 sm:p-8">
           <h3 className="font-display text-2xl font-bold text-[var(--color-ink)]">
             축하 메시지 남기기

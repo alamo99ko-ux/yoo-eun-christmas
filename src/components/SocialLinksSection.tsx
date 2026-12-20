@@ -99,7 +99,7 @@ export function SocialLinksSection() {
       aria-labelledby="channels-heading"
       className="border-t border-[var(--color-sand)] bg-[var(--color-pine)] text-[var(--color-cream)]"
     >
-      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-medium tracking-[0.14em] text-[var(--color-gold-soft)]">
             함께 보는 겨울 기록
