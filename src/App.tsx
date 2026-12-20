@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Snowflake, Trees } from 'lucide-react';
+import { AddToHomeButton } from './components/AddToHomeButton';
+import { AddToHomeModal } from './components/AddToHomeModal';
 import { GuestbookSection } from './components/GuestbookSection';
 import { GrowthSection } from './components/GrowthSection';
 import { LightboxModal } from './components/LightboxModal';
@@ -7,9 +9,11 @@ import { MomentCard } from './components/MomentCard';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { SocialLinksSection } from './components/SocialLinksSection';
 import { HERO_IMAGE_URL, MOMENTS, STORAGE_KEYS } from './config/siteConfig';
+import { useAddToHome } from './hooks/useAddToHome';
 import { MomentItem } from './types/keepsake';
 
 export default function App() {
+  const addToHome = useAddToHome();
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [heroImgError, setHeroImgError] = useState(false);
   const [selectedMomentId, setSelectedMomentId] = useState<string | null>(null);
@@ -175,7 +179,7 @@ export default function App() {
               사랑스러운 아기 고유은의 포근한 첫 성탄절 다섯 순간을 함께 축복해 주세요.
             </p>
 
-            <div className="mt-10 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <div className="mt-10 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href="#moments"
                 className="inline-flex min-h-[50px] items-center justify-center rounded-xl bg-[var(--color-berry)] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-berry-dark)] whitespace-nowrap sm:text-[15px]"
@@ -188,6 +192,7 @@ export default function App() {
               >
                 축복 메시지 남기기
               </a>
+              <AddToHomeButton variant="hero" onClick={addToHome.handleAddToHome} />
             </div>
           </div>
 
@@ -257,6 +262,32 @@ export default function App() {
 
         {/* YouTube Shorts & Instagram Links */}
         <SocialLinksSection />
+
+        {/* Add to home screen CTA (second placement, above the footer) */}
+        <section
+          id="install"
+          aria-labelledby="install-heading"
+          className="border-t border-[var(--color-sand)] bg-[var(--color-cream)]"
+        >
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-5 py-10 text-center sm:px-8 sm:py-12">
+            <div className="max-w-2xl">
+              <p className="text-xs font-medium tracking-[0.14em] text-[var(--color-gold)]">
+                다음에도 한 번에
+              </p>
+              <h2
+                id="install-heading"
+                className="mt-2 font-display text-xl font-bold leading-snug text-[var(--color-ink)] sm:text-2xl"
+                style={{ textWrap: 'balance' }}
+              >
+                유은이 크리스마스를 홈 화면에 저장해 두세요
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                홈 화면에 바로가기를 추가하면 다음부터는 앱처럼 한 번 눌러 바로 열 수 있습니다.
+              </p>
+            </div>
+            <AddToHomeButton variant="band" onClick={addToHome.handleAddToHome} />
+          </div>
+        </section>
       </main>
 
       <footer className="border-t border-[var(--color-cream)]/10 bg-[var(--color-pine-deep)] text-[var(--color-cream)]/75">
@@ -267,6 +298,14 @@ export default function App() {
           <p>2026년 12월 · 사랑과 축복으로 기록한 가족 기념 페이지</p>
         </div>
       </footer>
+
+      {addToHome.modalGuide && (
+        <AddToHomeModal
+          guide={addToHome.modalGuide}
+          appName={addToHome.modalAppName}
+          onClose={addToHome.closeModal}
+        />
+      )}
 
       <LightboxModal
         moment={selectedMoment}
