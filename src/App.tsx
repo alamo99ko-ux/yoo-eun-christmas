@@ -279,7 +279,7 @@ export default function App() {
                 className="mt-2 font-display text-xl font-bold leading-snug text-[var(--color-ink)] break-keep sm:text-2xl"
                 style={{ textWrap: 'balance' }}
               >
-                유은이 크리스마스를 홈 화면에 저장해 두세요
+                유은이 크리스마스를 홈화면에 저장해 두세요
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)] break-keep">
                 홈 화면에 바로가기를 추가하면 다음부터는 앱처럼 한 번 눌러 바로 열 수 있습니다.
