@@ -68,9 +68,6 @@ export default function App() {
     setSelectedMomentId(MOMENTS[nextIdx].id);
   };
 
-  const topRowMoments = MOMENTS.slice(0, 2);
-  const bottomRowMoments = MOMENTS.slice(2, 5);
-
   return (
     <div className="min-h-screen bg-[var(--color-cream)] text-[var(--color-ink)]">
       {/* Top Bar Contract: Single 56px row, 3 clean zones */}
@@ -209,7 +206,7 @@ export default function App() {
         <section
           id="moments"
           aria-labelledby="moments-heading"
-          className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
+          className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16"
         >
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-medium tracking-[0.14em] text-[var(--color-gold)]">
@@ -217,40 +214,30 @@ export default function App() {
             </p>
             <h2
               id="moments-heading"
-              className="mt-3 font-display text-2xl font-bold leading-snug text-[var(--color-ink)] sm:text-4xl"
+              className="mt-2 font-display text-2xl font-bold leading-snug text-[var(--color-ink)] sm:text-3xl"
               style={{ textWrap: 'balance' }}
             >
               유은이의 소중한 순간들
             </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-ink-muted)]">
-              각 카드를 누르면 따뜻한 이야기와 함께 사진을 크게 볼 수 있으며, 가족이 간직한 실제 사진으로 직접 바꿀 수도 있습니다.
+            <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+              카드를 누르면 이야기와 함께 크게 볼 수 있고, 가족이 간직한 실제 사진으로 바꿀 수도 있습니다.
             </p>
           </div>
 
-          {/* Balanced 2 + 3 desktop layout, clean 1-col mobile stack */}
-          <div className="mt-12 space-y-6 sm:mt-16 sm:space-y-8">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 sm:gap-8">
-              {topRowMoments.map((moment) => (
+          {/* Compact gallery: 2 cols on mobile, 3 on tablet, all 5 in one row on desktop */}
+          <div className="mt-6 flex flex-wrap justify-center gap-3 sm:mt-8 sm:gap-4">
+            {MOMENTS.map((moment) => (
+              <div
+                key={moment.id}
+                className="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] lg:w-[calc(20%_-_0.8rem)]"
+              >
                 <MomentCard
-                  key={moment.id}
-                  moment={moment}
-                  imageUrl={customPhotos[moment.id] || moment.defaultImage}
-                  featured
-                  onOpen={(item) => setSelectedMomentId(item.id)}
-                />
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 sm:gap-8">
-              {bottomRowMoments.map((moment) => (
-                <MomentCard
-                  key={moment.id}
                   moment={moment}
                   imageUrl={customPhotos[moment.id] || moment.defaultImage}
                   onOpen={(item) => setSelectedMomentId(item.id)}
                 />
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </section>
 
