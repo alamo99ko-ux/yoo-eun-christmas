@@ -18,6 +18,8 @@ import imgBowlSelfFeed from '../assets/images/moment_bowl_self_feed.jpg';
 
 export const HERO_IMAGE_URL = heroImg;
 
+export const SITE_URL = 'https://yoo-eun-christmas.pages.dev';
+
 export const BLESSING_QUOTE =
   '늘 산타할아버지께 좋은 선물 받고 건강과 축복 속에 자라기를 소망합니다';
 
