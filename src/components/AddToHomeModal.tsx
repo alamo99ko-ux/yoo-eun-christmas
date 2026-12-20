@@ -277,10 +277,22 @@ export function AddToHomeModal({ guide, appName, onClose }: AddToHomeModalProps)
   }, [guide]);
 
   const handleCopy = async () => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
+    let succeeded = false;
+
+    // Modern browsers: Clipboard API (works on HTTPS with a user gesture).
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
         await navigator.clipboard.writeText(SITE_URL);
-      } else {
+        succeeded = true;
+      } catch {
+        succeeded = false;
+      }
+    }
+
+    // Fallback — especially for in-app browsers (KakaoTalk, Instagram) that
+    // block the Clipboard API: a temporary textarea + execCommand('copy').
+    if (!succeeded) {
+      try {
         const field = document.createElement('textarea');
         field.value = SITE_URL;
         field.setAttribute('readonly', '');
@@ -288,15 +300,19 @@ export function AddToHomeModal({ guide, appName, onClose }: AddToHomeModalProps)
         field.style.top = '-1000px';
         field.style.opacity = '0';
         document.body.appendChild(field);
+        field.focus();
         field.select();
-        const succeeded = document.execCommand('copy');
+        field.setSelectionRange(0, SITE_URL.length);
+        succeeded = document.execCommand('copy');
         document.body.removeChild(field);
-        if (!succeeded) throw new Error('copy failed');
+      } catch {
+        succeeded = false;
       }
+    }
+
+    if (succeeded) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -319,7 +335,7 @@ export function AddToHomeModal({ guide, appName, onClose }: AddToHomeModalProps)
             </p>
             <h3
               id="add-to-home-title"
-              className="mt-1.5 font-display text-xl font-bold leading-snug text-[var(--color-ink)]"
+              className="mt-1.5 font-display text-xl font-bold leading-snug text-[var(--color-ink)] break-keep"
               style={{ textWrap: 'balance' }}
             >
               {content.title}
@@ -340,13 +356,13 @@ export function AddToHomeModal({ guide, appName, onClose }: AddToHomeModalProps)
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-pine)] text-[var(--color-cream)]">
               <Check className="h-5 w-5" aria-hidden="true" />
             </span>
-            <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            <p className="text-sm leading-relaxed text-[var(--color-ink-muted)] break-keep">
               {content.description}
             </p>
           </div>
         ) : (
           <>
-            <p className="mt-4 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            <p className="mt-4 text-sm leading-relaxed text-[var(--color-ink-muted)] break-keep">
               {content.description}
             </p>
 
@@ -357,7 +373,7 @@ export function AddToHomeModal({ guide, appName, onClose }: AddToHomeModalProps)
                     <StepBadge step={index + 1} />
                     {step.visual}
                   </span>
-                  <span className="pt-1 text-sm leading-relaxed text-[var(--color-ink)]">
+                  <span className="pt-1 text-sm leading-relaxed text-[var(--color-ink)] break-keep">
                     {step.text}
                   </span>
                 </li>
@@ -365,7 +381,7 @@ export function AddToHomeModal({ guide, appName, onClose }: AddToHomeModalProps)
             </ol>
 
             {content.note && (
-              <p className="mt-5 rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+              <p className="mt-5 rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--color-ink-muted)] break-keep">
                 {content.note}
               </p>
             )}
