@@ -1,5 +1,6 @@
 import {
   FamilyPartyPhoto,
+  FeaturedSocialLink,
   GrowthItem,
   GrowthVideo,
   GuestbookEntry,
@@ -27,13 +28,58 @@ export const BLESSING_QUOTE =
   '늘 산타할아버지께 좋은 선물 받고 건강과 축복 속에 자라기를 소망합니다';
 
 /**
- * 추후 실제 채널 주소를 연결할 때 아래 URL만 수정하거나,
- * 웹페이지 하단의 '링크 URL 설정' 버튼에서 직접 입력해 저장할 수 있습니다.
+ * 고유은 전용 새 채널 @skyalamo (유튜브·인스타그램).
+ * 아래 URL은 웹페이지 하단의 '링크 URL 설정' 버튼에서 직접 입력해 저장할 수도 있습니다.
  */
 export const DEFAULT_SOCIAL_LINKS: SocialLinksConfig = {
-  youtubeShortsUrl: 'https://youtube.com/shorts/9n8uG29u3-4',
-  instagramUrl: 'https://www.instagram.com/sky787home/',
+  youtubeShortsUrl: 'https://www.youtube.com/@skyalamo',
+  instagramUrl: 'https://www.instagram.com/skyalamo/',
 };
+
+/** 화면에 보여 주는 새 채널 핸들 */
+export const SOCIAL_HANDLES = {
+  youtube: '@skyalamo',
+  instagram: '@skyalamo',
+} as const;
+
+/** 새 채널에 올린 이번 크리스마스 영상·사진 바로 가기 */
+export const FEATURED_SOCIAL_LINKS: FeaturedSocialLink[] = [
+  {
+    id: 'youtube-first-christmas',
+    platform: 'youtube',
+    tag: 'YouTube · 30초 쇼츠',
+    title: '고유은의 첫 번째 크리스마스',
+    url: 'https://youtube.com/shorts/jdcz1-AAyQk',
+  },
+  {
+    id: 'youtube-family-video',
+    platform: 'youtube',
+    tag: 'YouTube · 48초',
+    title: '2026 크리스마스 가족 식탁과 유은이 배밀이',
+    url: 'https://youtu.be/H5Z_9GHGTl0',
+  },
+  {
+    id: 'instagram-first-reel',
+    platform: 'instagram',
+    tag: 'Instagram · 30초 릴스',
+    title: '고유은의 첫 번째 크리스마스',
+    url: 'https://www.instagram.com/reel/DhXr2Jwvt0X/',
+  },
+  {
+    id: 'instagram-family-reel',
+    platform: 'instagram',
+    tag: 'Instagram · 가족 릴스',
+    title: '2026 크리스마스 가족 식탁과 유은이의 배밀이',
+    url: 'https://www.instagram.com/reel/DhXtAhOtpST/',
+  },
+  {
+    id: 'instagram-family-photos',
+    platform: 'instagram',
+    tag: 'Instagram · 사진 2장',
+    title: '루돌프 케이크와 함께한 크리스마스 가족사진',
+    url: 'https://www.instagram.com/p/DhXsWZjmbBO/',
+  },
+];
 
 export const MOMENTS: MomentItem[] = [
   {
@@ -195,5 +241,6 @@ export const STORAGE_KEYS = {
   blessCount: 'yoo_eun_xmas_bless_count_v1',
   blessSent: 'yoo_eun_xmas_bless_sent_v1',
   customPhotos: 'yoo_eun_xmas_custom_photos_v1',
-  socialLinks: 'yoo_eun_xmas_social_links_v1',
+  // v2: 2026-12-25 새 @skyalamo 채널 링크 반영 — 예전에 자동 저장된 옛 링크가 새 기본값을 덮지 않도록 키를 올렸다.
+  socialLinks: 'yoo_eun_xmas_social_links_v2',
 } as const;
