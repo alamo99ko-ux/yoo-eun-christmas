@@ -1,4 +1,5 @@
 import {
+  FamilyPartyPhoto,
   GrowthItem,
   GrowthVideo,
   GuestbookEntry,
@@ -15,6 +16,8 @@ import imgFirstBiteSmile from '../assets/images/moment_first_bite_smile.jpg';
 import imgStrawCup from '../assets/images/moment_straw_cup.jpg';
 import imgSpoonFirstBite from '../assets/images/moment_spoon_first_bite.jpg';
 import imgBowlSelfFeed from '../assets/images/moment_bowl_self_feed.jpg';
+import imgFamilyCakeLookdown from '../assets/images/moment_family_cake_lookdown.jpg';
+import imgFamilyCakeFront from '../assets/images/moment_family_cake_front.jpg';
 
 export const HERO_IMAGE_URL = heroImg;
 
@@ -140,6 +143,39 @@ export const GROWTH_VIDEO: GrowthVideo = {
   shortTag: '놀이 영상 · 17초',
   caption:
     '따뜻한 담요 위에 엎드려 나무 장난감을 두 손으로 열심히 만지던 유은이의 17초 놀이 기록입니다.',
+};
+
+export const FAMILY_PARTY_PHOTOS: FamilyPartyPhoto[] = [
+  {
+    id: 'family-cake-lookdown',
+    number: '01',
+    title: '루돌프 케이크를 내려다보는 유은이',
+    shortTag: '가족사진 · HOLIDAY Lights on',
+    caption:
+      '엄마 아빠 품에 안긴 채 루돌프 케이크를 궁금한 눈으로 내려다보던 순간입니다.',
+    defaultImage: imgFamilyCakeLookdown,
+    imageAlt:
+      '빨간 옷을 입은 엄마와 검은 옷을 입은 아빠가 줄무늬 옷을 입은 고유은을 안고 루돌프 케이크 앞에서 사진을 찍는 모습',
+  },
+  {
+    id: 'family-cake-front',
+    number: '02',
+    title: '카메라를 바라보는 유은이',
+    shortTag: '가족사진 · 정면 컷',
+    caption:
+      '같은 케이크 앞에서 고개를 돌려 카메라를 똑바로 바라보던 유은이의 또 다른 한 컷입니다.',
+    defaultImage: imgFamilyCakeFront,
+    imageAlt: '루돌프 케이크 앞에서 엄마 아빠 품에 안겨 카메라를 바라보는 줄무늬 옷 고유은',
+  },
+];
+
+export const FAMILY_PARTY_VIDEO: GrowthVideo = {
+  src: '/videos/yoo-eun-family.mp4',
+  poster: '/videos/yoo-eun-family-poster.jpg',
+  title: '성탄 가족 식탁과 매트 위 배밀이',
+  shortTag: '가족 영상 · 48초',
+  caption:
+    '성탄절 가족 식탁으로 시작해, 줄무늬 크리스마스 옷을 입고 매트 위를 배밀이해 천 책으로 향하는 유은이의 48초 기록입니다.',
 };
 
 export const INITIAL_GUESTBOOK: GuestbookEntry[] = [
