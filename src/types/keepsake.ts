@@ -30,6 +30,16 @@ export interface GrowthItem {
   imageAlt: string;
 }
 
+export interface FamilyPartyPhoto {
+  id: string;
+  number: string;
+  title: string;
+  shortTag: string;
+  caption: string;
+  defaultImage: string;
+  imageAlt: string;
+}
+
 export interface GrowthVideo {
   src: string;
   poster: string;
