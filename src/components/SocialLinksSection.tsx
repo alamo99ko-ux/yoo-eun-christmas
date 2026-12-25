@@ -1,6 +1,11 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ArrowUpRight, Instagram, Link2, PlaySquare, X } from 'lucide-react';
-import { DEFAULT_SOCIAL_LINKS, STORAGE_KEYS } from '../config/siteConfig';
+import {
+  DEFAULT_SOCIAL_LINKS,
+  FEATURED_SOCIAL_LINKS,
+  SOCIAL_HANDLES,
+  STORAGE_KEYS,
+} from '../config/siteConfig';
 import { SocialLinksConfig } from '../types/keepsake';
 
 function sanitizeExternalUrl(raw: string): string | null {
@@ -77,7 +82,7 @@ export function SocialLinksSection() {
     const igTrimmed = draftInstagram.trim();
 
     if (ytTrimmed && !sanitizeExternalUrl(ytTrimmed)) {
-      setModalNotice('YouTube Shorts 주소는 https://로 시작하는 올바른 URL이어야 합니다.');
+      setModalNotice('YouTube 주소는 https://로 시작하는 올바른 URL이어야 합니다.');
       return;
     }
     if (igTrimmed && !sanitizeExternalUrl(igTrimmed)) {
@@ -111,8 +116,9 @@ export function SocialLinksSection() {
           >
             유은이의 더 많은 크리스마스 이야기
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-cream)]/80">
-            영상과 사진으로 담은 소중한 순간들을 YouTube Shorts와 Instagram에서도 만나보세요.
+          <p className="mt-3 text-[15px] leading-relaxed break-keep text-[var(--color-cream)]/80">
+            영상과 사진으로 담은 소중한 순간들을 새 채널 YouTube {SOCIAL_HANDLES.youtube}와
+            Instagram {SOCIAL_HANDLES.instagram}에서도 만나보세요.
           </p>
 
           <div className="mt-9 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center">
@@ -124,7 +130,7 @@ export function SocialLinksSection() {
                 className="inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-xl bg-[var(--color-berry)] px-7 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[var(--color-berry-dark)] whitespace-nowrap"
               >
                 <PlaySquare className="h-5 w-5" aria-hidden="true" />
-                <span>YouTube Shorts 보러가기</span>
+                <span>YouTube {SOCIAL_HANDLES.youtube}</span>
                 <ArrowUpRight className="h-4 w-4 opacity-90" aria-hidden="true" />
               </a>
             ) : (
@@ -134,7 +140,7 @@ export function SocialLinksSection() {
                 className="inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-xl bg-[var(--color-berry)] px-7 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[var(--color-berry-dark)] cursor-pointer whitespace-nowrap"
               >
                 <PlaySquare className="h-5 w-5" aria-hidden="true" />
-                <span>YouTube Shorts 보러가기</span>
+                <span>YouTube {SOCIAL_HANDLES.youtube}</span>
                 <ArrowUpRight className="h-4 w-4 opacity-90" aria-hidden="true" />
               </button>
             )}
@@ -147,7 +153,7 @@ export function SocialLinksSection() {
                 className="inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-xl border border-[var(--color-cream)]/35 bg-[var(--color-pine-soft)]/55 px-7 py-3.5 text-[15px] font-semibold text-[var(--color-cream)] transition-colors hover:border-[var(--color-gold-soft)] hover:bg-[var(--color-pine-soft)] whitespace-nowrap"
               >
                 <Instagram className="h-5 w-5" aria-hidden="true" />
-                <span>Instagram 보러가기</span>
+                <span>Instagram {SOCIAL_HANDLES.instagram}</span>
                 <ArrowUpRight className="h-4 w-4 opacity-90" aria-hidden="true" />
               </a>
             ) : (
@@ -157,10 +163,74 @@ export function SocialLinksSection() {
                 className="inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-xl border border-[var(--color-cream)]/35 bg-[var(--color-pine-soft)]/55 px-7 py-3.5 text-[15px] font-semibold text-[var(--color-cream)] transition-colors hover:border-[var(--color-gold-soft)] hover:bg-[var(--color-pine-soft)] cursor-pointer whitespace-nowrap"
               >
                 <Instagram className="h-5 w-5" aria-hidden="true" />
-                <span>Instagram 보러가기</span>
+                <span>Instagram {SOCIAL_HANDLES.instagram}</span>
                 <ArrowUpRight className="h-4 w-4 opacity-90" aria-hidden="true" />
               </button>
             )}
+          </div>
+
+          {/* 새 채널 @skyalamo에 올린 크리스마스 영상·사진 바로 가기 */}
+          <div className="mx-auto mt-8 grid max-w-2xl gap-3 text-left sm:grid-cols-2">
+            {(['youtube', 'instagram'] as const).map((platform) => {
+              const isYoutube = platform === 'youtube';
+              const handle = isYoutube ? SOCIAL_HANDLES.youtube : SOCIAL_HANDLES.instagram;
+              const channelUrl = isYoutube ? safeYoutubeUrl : safeInstagramUrl;
+              const items = FEATURED_SOCIAL_LINKS.filter((link) => link.platform === platform);
+
+              return (
+                <div
+                  key={platform}
+                  className="rounded-2xl border border-[var(--color-cream)]/15 bg-[var(--color-pine-soft)]/40 p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-cream)]">
+                      {isYoutube ? (
+                        <PlaySquare className="h-4 w-4 text-[var(--color-gold-soft)]" aria-hidden="true" />
+                      ) : (
+                        <Instagram className="h-4 w-4 text-[var(--color-gold-soft)]" aria-hidden="true" />
+                      )}
+                      {isYoutube ? 'YouTube' : 'Instagram'}
+                    </span>
+                    {channelUrl && (
+                      <a
+                        href={channelUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="whitespace-nowrap text-xs font-semibold text-[var(--color-gold-soft)] underline-offset-4 hover:text-[var(--color-cream)] hover:underline"
+                      >
+                        {handle}
+                      </a>
+                    )}
+                  </div>
+
+                  <ul className="mt-2.5 space-y-1">
+                    {items.map((link) => (
+                      <li key={link.id}>
+                        <a
+                          href={sanitizeExternalUrl(link.url) ?? undefined}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group -mx-2 flex items-start justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--color-cream)]/10"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-[11px] text-[var(--color-gold-soft)]/90">
+                              {link.tag}
+                            </span>
+                            <span className="block text-[13px] leading-snug break-keep text-[var(--color-cream)]/90">
+                              {link.title}
+                            </span>
+                          </span>
+                          <ArrowUpRight
+                            className="mt-0.5 h-4 w-4 shrink-0 opacity-75 transition-opacity group-hover:opacity-100"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
 
           <div className="mt-5 flex flex-col items-center gap-2">
@@ -229,14 +299,14 @@ export function SocialLinksSection() {
                   htmlFor="youtube-url"
                   className="block text-sm font-medium text-[var(--color-ink)]"
                 >
-                  YouTube Shorts URL
+                  YouTube 채널 URL
                 </label>
                 <input
                   id="youtube-url"
                   type="url"
                   value={draftYoutube}
                   onChange={(e) => setDraftYoutube(e.target.value)}
-                  placeholder="https://youtube.com/shorts/..."
+                  placeholder="https://www.youtube.com/@skyalamo"
                   className="mt-1.5 h-11 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]/60 focus-visible:border-[var(--color-pine)] focus-visible:outline-2 focus-visible:outline-[var(--color-pine)]/30"
                 />
               </div>
@@ -246,14 +316,14 @@ export function SocialLinksSection() {
                   htmlFor="instagram-url"
                   className="block text-sm font-medium text-[var(--color-ink)]"
                 >
-                  Instagram URL
+                  Instagram 프로필 URL
                 </label>
                 <input
                   id="instagram-url"
                   type="url"
                   value={draftInstagram}
                   onChange={(e) => setDraftInstagram(e.target.value)}
-                  placeholder="https://instagram.com/..."
+                  placeholder="https://www.instagram.com/skyalamo/"
                   className="mt-1.5 h-11 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]/60 focus-visible:border-[var(--color-pine)] focus-visible:outline-2 focus-visible:outline-[var(--color-pine)]/30"
                 />
               </div>
