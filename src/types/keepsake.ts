@@ -52,3 +52,13 @@ export interface SocialLinksConfig {
   youtubeShortsUrl: string;
   instagramUrl: string;
 }
+
+export type SocialPlatform = 'youtube' | 'instagram';
+
+export interface FeaturedSocialLink {
+  id: string;
+  platform: SocialPlatform;
+  tag: string;
+  title: string;
+  url: string;
+}
