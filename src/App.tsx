@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Snowflake, Trees } from 'lucide-react';
 import { AddToHomeButton } from './components/AddToHomeButton';
 import { AddToHomeModal } from './components/AddToHomeModal';
+import { FamilyPartySection } from './components/FamilyPartySection';
 import { GuestbookSection } from './components/GuestbookSection';
 import { GrowthSection } from './components/GrowthSection';
 import { LightboxModal } from './components/LightboxModal';
@@ -252,6 +253,13 @@ export default function App() {
 
         {/* First food & growth moments */}
         <GrowthSection />
+
+        <div className="mx-auto max-w-6xl px-5 sm:px-8" aria-hidden="true">
+          <div className="h-px w-full bg-[var(--color-sand)]" />
+        </div>
+
+        {/* 2026 Christmas family party & tummy time */}
+        <FamilyPartySection />
 
         <div className="mx-auto max-w-6xl px-5 sm:px-8" aria-hidden="true">
           <div className="h-px w-full bg-[var(--color-sand)]" />
